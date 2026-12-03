@@ -1,0 +1,13 @@
+{
+  "name": "yangon-mandalay-property-portal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "db:seed": "npm --prefix backend run db:seed",
+    "db:migrate": "npm --prefix backend run db:migrate"
+  },
+  "devDependencies": { "concurrently": "^9.2.1" }
+}

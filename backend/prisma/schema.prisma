@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  GUEST
+  OWNER
+  ADMIN
+}
+enum Purpose {
+  SALE
+  RENT
+}
+enum PropertyType {
+  HOUSE
+  CONDO
+  APARTMENT
+  LAND
+  COMMERCIAL
+  WAREHOUSE
+  ROOM
+}
+enum ListingStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+  CLOSED
+  ARCHIVED
+}
+enum Currency {
+  MMK
+  USD
+}
+enum RentPeriod {
+  MONTHLY
+  YEARLY
+}
+enum Furnishing {
+  FURNISHED
+  SEMI_FURNISHED
+  UNFURNISHED
+}
+enum OwnershipType {
+  FREEHOLD
+  GRANT
+  FOREIGNER_ALLOWED
+  OTHER
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  name          String
+  phone         String?
+  viber         String?
+  telegram      String?
+  role          Role           @default(GUEST)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  listings      Listing[]
+  favorites     Favorite[]
+  inquiries     Inquiry[]
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model City {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  slug      String     @unique
+  townships Township[]
+}
+
+model Township {
+  id       Int       @id @default(autoincrement())
+  name     String
+  slug     String
+  cityId   Int
+  city     City      @relation(fields: [cityId], references: [id])
+  listings Listing[]
+  @@unique([cityId, slug])
+}
+
+model Listing {
+  id             String        @id @default(cuid())
+  title          String
+  description    String
+  purpose        Purpose
+  type           PropertyType
+  status         ListingStatus @default(DRAFT)
+  price          Int
+  currency       Currency      @default(MMK)
+  rentPeriod     RentPeriod?
+  bedrooms       Int?
+  bathrooms      Int?
+  areaSqft       Int?
+  floorLevel     Int?
+  furnishing     Furnishing?
+  ownershipType  OwnershipType?
+  amenities      String        @default("")
+  address        String?
+  latitude       Float?
+  longitude      Float?
+  isFeatured     Boolean       @default(false)
+  rejectReason   String?
+  viewCount      Int           @default(0)
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  ownerId        String
+  owner          User          @relation(fields: [ownerId], references: [id])
+  townshipId     Int
+  township       Township      @relation(fields: [townshipId], references: [id])
+  photos         ListingPhoto[]
+  favorites      Favorite[]
+  inquiries      Inquiry[]
+  @@index([status, purpose, townshipId])
+  @@index([price])
+}
+
+model ListingPhoto {
+  id        String  @id @default(cuid())
+  url       String
+  position  Int     @default(0)
+  isCover   Boolean @default(false)
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model Favorite {
+  userId    String
+  listingId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  @@id([userId, listingId])
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  message   String
+  name      String
+  phone     String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  senderId  String?
+  sender    User?    @relation(fields: [senderId], references: [id])
+}
