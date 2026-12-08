@@ -30,7 +30,7 @@ const fail = (status: number, code: string, message: string) => Object.assign(ne
 const publicUser = (user: any) => ({ id: user.id, email: user.email, name: user.name, phone: user.phone, viber: user.viber, telegram: user.telegram, role: user.role, createdAt: user.createdAt });
 const hashToken = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
 function signAccess(user: { id: string; role: string }) { return jwt.sign({ role: user.role }, env.JWT_ACCESS_SECRET, { subject: user.id, expiresIn: env.ACCESS_TOKEN_TTL as jwt.SignOptions["expiresIn"] }); }
-function signRefresh(user: { id: string; role: string }) { return jwt.sign({ role: user.role, kind: "refresh" }, env.JWT_REFRESH_SECRET, { subject: user.id, expiresIn: env.REFRESH_TOKEN_TTL as jwt.SignOptions["expiresIn"] }); }
+function signRefresh(user: { id: string; role: string }) { return jwt.sign({ role: user.role, kind: "refresh" }, env.JWT_REFRESH_SECRET, { subject: user.id, jwtid: crypto.randomUUID(), expiresIn: env.REFRESH_TOKEN_TTL as jwt.SignOptions["expiresIn"] }); }
 async function issueSession(user: any) {
   const refreshToken = signRefresh(user);
   const expiresAt = new Date(Date.now() + (30 * 24 * 60 * 60 * 1000));

@@ -18,6 +18,10 @@ A web first property portal for Yangon and Mandalay with public listing search, 
 
 Demo accounts are seeded only when `NODE_ENV` is not `production`. The login page shows demo quick-fill options when `VITE_SHOW_DEMO_LOGINS=true`.
 
+## Backend tests
+
+Run `npm --prefix backend test`. The tests cover auth, listing create/submit/approve, favorites, and inquiries against the real Express app. Each test file migrates its own throwaway SQLite database in the system temp folder, so your `dev.db` is never touched.
+
 ## Project structure
 
 - `frontend/` React 19 + Vite + TypeScript + Tailwind CSS v4
