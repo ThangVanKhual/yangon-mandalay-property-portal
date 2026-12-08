@@ -43,6 +43,7 @@ This repository is a web-first property portal for Yangon and Mandalay. Keep cha
 
 - Frontend production build: `npm --prefix frontend run build`.
 - Backend TypeScript build: `npm --prefix backend run build`.
+- Backend API tests: `npm --prefix backend test` (uses a throwaway SQLite database per test file).
 - Start both development services from the repository root with `npm run dev`.
 - Run checks appropriate to the changed area. The frontend package currently defines a build script but no test or lint script; do not invent command names.
 
